@@ -60,6 +60,24 @@
             >
               {{ action }}
             </button>
+            <template v-if="meta.key === 'current_measure'">
+              <button
+                class="link"
+                type="button"
+                :data-testid="`correct-${row.id}`"
+                @click="currentPanel?.openCorrection(row)"
+              >
+                迟到更正
+              </button>
+              <button
+                class="link"
+                type="button"
+                :data-testid="`versions-${row.id}`"
+                @click="currentPanel?.openVersions(row)"
+              >
+                版本快照
+              </button>
+            </template>
           </td>
         </tr>
         <tr v-if="!rows.length">
@@ -86,6 +104,14 @@
       </form>
     </div>
 
+    <SimulationPanel v-if="meta.key === 'model_simulation'" :reload="reload" />
+    <CurrentMeasurePanel
+      v-else-if="meta.key === 'current_measure'"
+      ref="currentPanel"
+      :rows="rows"
+      :reload="reload"
+    />
+
     <footer class="page-foot">
       <span>共 {{ total }} 条{{ meta.name }}记录</span>
       <span v-if="errorMessage" class="error-text">{{ errorMessage }}</span>
@@ -103,6 +129,8 @@ import {
   moduleMeta,
   runAction as applyAction,
 } from '@/api/backend-service'
+import CurrentMeasurePanel from '@/components/CurrentMeasurePanel.vue'
+import SimulationPanel from '@/components/SimulationPanel.vue'
 import type { EntryRow } from '@/data/types'
 
 const props = defineProps<{ moduleKey: string }>()
@@ -115,6 +143,7 @@ const filterFields = meta.fields.slice(0, 3)
 const showCreate = ref(false)
 const creating = ref(false)
 const createValues = ref<Record<string, string>>({})
+const currentPanel = ref<InstanceType<typeof CurrentMeasurePanel> | null>(null)
 const stats = computed(() => [
   { label: meta.metrics[0], value: total.value },
   { label: meta.metrics[1], value: rows.value.filter((row) => row.status === meta.statuses[1]).length },

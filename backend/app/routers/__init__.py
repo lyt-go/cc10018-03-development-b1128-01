@@ -1,9 +1,10 @@
-"""业务路由汇总：所有模块共用一套资源路由，由领域服务完成分派。
+"""业务路由汇总。
 
-注：pipeline 路由在 main.py 中单独提前注册，以确保 /api/pipeline/* 不被 /api/{module} 动态路由抢先匹配。
+注册顺序即匹配优先级：pipeline 与模型模拟/海流测量的专用路由必须排在通用
+资源路由之前，否则 /api/simulation/* 等固定路径会被 /api/{module} 动态路由抢先匹配。
 """
 from __future__ import annotations
 
-from app.routers import resource
+from app.routers import current_measure, resource, simulation
 
-ROUTERS = [resource]
+ROUTERS = [simulation, current_measure, resource]

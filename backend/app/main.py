@@ -27,6 +27,9 @@ app.add_middleware(
 # 会被 /api/{module}/{entry_id} 动态路由抢先匹配导致 422。
 app.include_router(pipeline_router)
 
+# simulation / current-measure 专用路由同样先于通用资源路由注册
+# （ROUTERS 内部已按 simulation → current_measure → resource 排序）。
+
 @app.get("/api/health")
 def health() -> dict[str, object]:
     """健康检查：确认服务已经监听、示例数据已经就绪。"""
